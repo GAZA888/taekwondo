@@ -1,0 +1,33 @@
+{% extends 'sewa/base.html' %}
+{% block title %}Login Admin — G-STARS Taekwondo BSB Semarang{% endblock %}
+
+{% block content %}
+<section class="section" style="min-height: 75vh; display: flex; align-items: center;">
+    <div class="container" style="max-width: 440px;">
+        <div class="bento-card" style="padding: 40px 36px; text-align: center;">
+            <div class="brand-logo" style="margin: 0 auto 18px; width: 52px; height: 52px; font-size: 18px;">TKD</div>
+            <h1 style="font-size: 26px; font-weight: 900; margin-bottom: 6px;">Portal <span class="gradient-text">Admin Dojang</span></h1>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 28px;">
+                Khusus pengelola (<strong>admin</strong>) untuk mengelola Daftar Juara, Jadwal Latihan, dan Statistik Atlet.
+            </p>
+
+            <form method="POST" style="text-align: left;">
+                {% csrf_token %}
+                <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Username Admin</label>
+                <input type="text" name="username" value="admin" placeholder="Masukkan username..." required
+                       style="width: 100%; padding: 13px 16px; border-radius: 12px; border: 1px solid #CBD5E1; margin-bottom: 16px; font-size: 14px; outline: none;">
+
+                <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; color: var(--text-main);">Password</label>
+                <input type="password" name="password" placeholder="Masukkan password..." required
+                       style="width: 100%; padding: 13px 16px; border-radius: 12px; border: 1px solid #CBD5E1; margin-bottom: 24px; font-size: 14px; outline: none;">
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">Masuk ke Dashboard Admin →</button>
+            </form>
+
+            <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border);">
+                <a href="{% url 'beranda' %}" style="font-size: 13px; color: var(--text-muted); font-weight: 600;">← Kembali ke Halaman Utama Publik</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

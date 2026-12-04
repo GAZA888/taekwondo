@@ -1,0 +1,722 @@
+{% extends 'sewa/base.html' %}
+{% block title %}Beranda & Katalog — G-STARS Taekwondo BSB Semarang{% endblock %}
+
+{% block content %}
+<style>
+    /* =========================================================
+       CENTER-FOCUS CAROUSEL DAFTAR JUARA (AUTO-GESER INFINITE)
+       ========================================================= */
+    .juara-carousel-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 1440px;
+        margin: 0 auto;
+        overflow: hidden;
+        padding: 16px 0 36px;
+        touch-action: pan-y;
+    }
+    .juara-track {
+        display: flex;
+        align-items: center;
+        transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+    }
+    .juara-slide {
+        flex: 0 0 68%;
+        max-width: 68%;
+        padding: 0 14px;
+        transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.75s ease,
+                    filter 0.75s ease;
+        transform: scale(0.86);
+        opacity: 0.45;
+        filter: blur(1.5px);
+        cursor: pointer;
+        user-select: none;
+    }
+    .juara-slide.is-center {
+        transform: scale(1);
+        opacity: 1;
+        filter: blur(0);
+        z-index: 3;
+        cursor: default;
+    }
+    .juara-card-inner {
+        position: relative;
+        height: 430px;
+        border-radius: 32px;
+        overflow: hidden;
+        background: #0F172A;
+        box-shadow: 0 24px 50px rgba(15, 23, 42, 0.16);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .juara-card-inner img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        pointer-events: none;
+        transition: transform 0.6s ease;
+    }
+    .juara-slide.is-center:hover .juara-card-inner img {
+        transform: scale(1.04);
+    }
+    .juara-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(6, 9, 19, 0.94) 0%, rgba(6, 9, 19, 0.42) 52%, transparent 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 28px 32px;
+        color: #fff;
+    }
+    .juara-nav-btn {
+        position: absolute;
+        top: 46%;
+        transform: translateY(-50%);
+        z-index: 10;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        color: var(--text-main);
+        font-size: 18px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+    }
+    .juara-nav-btn:hover {
+        background: var(--primary);
+        color: #fff;
+        transform: translateY(-50%) scale(1.08);
+    }
+    .juara-prev { left: 8%; }
+    .juara-next { right: 8%; }
+
+    .juara-dots {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 18px;
+        padding: 0 16px;
+    }
+    .juara-dot {
+        position: relative;
+        width: 10px;
+        height: 10px;
+        border-radius: 99px;
+        background: #CBD5E1;
+        border: none;
+        overflow: hidden;
+        cursor: pointer;
+        transition: width 0.35s ease;
+    }
+    .juara-dot.active {
+        width: 34px;
+        background: #BFDBFE;
+    }
+    .juara-dot.active::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: var(--primary);
+        transform-origin: left;
+        animation: dotProgress 3s linear forwards;
+    }
+    @keyframes dotProgress {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+    }
+
+    /* TABLET & IPAD */
+    @media (max-width: 1024px) {
+        .juara-slide {
+            flex: 0 0 78%;
+            max-width: 78%;
+            padding: 0 10px;
+        }
+        .juara-card-inner {
+            height: 360px;
+            border-radius: 26px;
+        }
+        .juara-prev { left: 4%; }
+        .juara-next { right: 4%; }
+    }
+
+    /* HP / SMARTPHONE */
+    @media (max-width: 768px) {
+        .juara-carousel-wrap {
+            padding: 8px 0 28px;
+        }
+        .juara-slide {
+            flex: 0 0 86%;
+            max-width: 86%;
+            padding: 0 6px;
+            transform: scale(0.9);
+        }
+        .juara-card-inner {
+            height: 270px;
+            border-radius: 22px;
+        }
+        .juara-overlay {
+            padding: 18px;
+        }
+        .juara-overlay p {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            font-size: 12px !important;
+        }
+        .juara-nav-btn {
+            width: 36px;
+            height: 36px;
+            font-size: 14px;
+        }
+        .juara-prev { left: 8px; }
+        .juara-next { right: 8px; }
+
+        .hero-cta-group {
+            flex-direction: column;
+            width: 100%;
+        }
+        .hero-cta-group .btn {
+            width: 100%;
+        }
+        .filter-scroll {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            flex-wrap: nowrap !important;
+            -webkit-overflow-scrolling: touch;
+        }
+        .filter-scroll .btn {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+    }
+
+    @media (max-width: 380px) {
+        .juara-slide {
+            flex: 0 0 90%;
+            max-width: 90%;
+        }
+        .juara-card-inner {
+            height: 235px;
+        }
+    }
+</style>
+
+<!-- HERO SECTION -->
+<section class="section text-center" style="padding-top: 36px;">
+    <div class="container">
+        <div class="badge-pill">⚡ OFFICIAL DIGITAL HUB • G-STARS BSB SEMARANG</div>
+        <h1 class="hero-title">Bangun Kecepatan, Disiplin,<br>dan <span class="gradient-text">Mental Juara Taekwondo</span></h1>
+        <p class="hero-desc">
+            Pusat dokumentasi daftar juara, katalog jadwal latihan mingguan, simulasi kelas tanding, dan informasi Ujian Kenaikan Tingkat tanpa perlu login.
+        </p>
+        <div class="hero-cta-group" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <a href="#berita" class="btn btn-primary">🏆 Lihat Daftar Juara ↓</a>
+            <a href="#katalog" class="btn btn-outline">📅 Katalog Jadwal Latihan</a>
+        </div>
+
+        <div class="grid-3 reveal" style="margin-top: 44px; text-align: left;">
+            <div class="bento-card" style="background: linear-gradient(135deg, #0F172A, #1E293B); color: #fff; border: none;">
+                <span style="font-size: 12px; color: #60A5FA; font-weight: 700; letter-spacing: 0.5px;">TOTAL ANGGOTA AKTIF</span>
+                <h2 style="font-size: clamp(32px, 4vw, 40px); font-weight: 900; margin: 8px 0;">
+                    {{ statistik.jumlah_atlet|default:"150+" }} <span style="font-size: 15px; font-weight: 500; color: #94A3B8;">Atlet</span>
+                </h2>
+                <p style="font-size: 13px; color: #CBD5E1;">
+                    {{ statistik.keterangan_atlet|default:"Atlet aktif dari tingkat pemula (sabuk putih) hingga sabuk hitam (Dan)." }}
+                </p>
+            </div>
+            <div class="bento-card">
+                <span style="font-size: 12px; color: var(--primary); font-weight: 700; letter-spacing: 0.5px;">INTENSITAS MINGGUAN</span>
+                <h2 style="font-size: clamp(32px, 4vw, 40px); font-weight: 900; margin: 8px 0;">6 Hari <span style="font-size: 15px; font-weight: 500; color: var(--text-muted);">/ Minggu</span></h2>
+                <p style="font-size: 13px; color: var(--text-muted);">Latihan rutin Senin–Sabtu dengan pemulihan otot terjadwal setiap hari Selasa.</p>
+            </div>
+            <div class="bento-card">
+                <span style="font-size: 12px; color: #059669; font-weight: 700; letter-spacing: 0.5px;">SERTIFIKASI RESMI</span>
+                <h2 style="font-size: clamp(32px, 4vw, 40px); font-weight: 900; margin: 8px 0;">PBTI <span style="font-size: 15px; font-weight: 500; color: var(--text-muted);">Terdaftar</span></h2>
+                <p style="font-size: 13px; color: var(--text-muted);">Ujian Kenaikan Tingkat (UKT) resmi & sertifikasi anggota digital TIBER.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- HALL OF FAME & DAFTAR JUARA (AUTO-GESER INFINITE CAROUSEL) -->
+<section id="berita" class="section reveal" style="padding-top: 16px;">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 20px;">
+            <div>
+                <h2 class="section-title">Hall of Fame & <span class="gradient-text">Daftar Juara</span></h2>
+                <p style="color: var(--text-muted); font-size: 15px;">Dokumentasi perolehan medali dan prestasi resmi atlet G-STARS BSB Semarang.</p>
+            </div>
+            <a href="{% url 'tentang' %}" class="btn btn-outline" style="padding: 9px 18px; font-size: 13px;">Semua Prestasi →</a>
+        </div>
+    </div>
+
+    {% if juara_list %}
+    <div class="juara-carousel-wrap" id="juaraCarouselWrap">
+        <button type="button" class="juara-nav-btn juara-prev" id="juaraPrev" aria-label="Sebelumnya">❮</button>
+        <button type="button" class="juara-nav-btn juara-next" id="juaraNext" aria-label="Berikutnya">❯</button>
+
+        <div class="juara-track" id="juaraTrack">
+            {% for j in juara_list %}
+            <div class="juara-slide" data-real-index="{{ forloop.counter0 }}">
+                <div class="juara-card-inner">
+                    {% if j.foto %}
+                        <img src="{{ j.foto.url }}" alt="{{ j.judul_prestasi }}">
+                    {% endif %}
+                    <span class="{% if j.medali == 'Emas' or j.medali == 'Juara Umum' %}badge-fisik{% elif j.medali == 'Perak' %}badge-default{% else %}badge-recovery{% endif %}"
+                          style="position: absolute; top: 16px; left: 16px; padding: 6px 14px; border-radius: 99px; font-size: 11px; font-weight: 800; text-transform: uppercase; box-shadow: 0 6px 16px rgba(0,0,0,0.3);">
+                        🏆 {{ j.medali }}
+                    </span>
+
+                    <div class="juara-overlay">
+                        <span style="font-size: 11px; font-weight: 700; color: #93C5FD; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 4px;">
+                            {{ j.nama_kejuaraan }} • {{ j.tanggal|date:"d M Y" }}
+                        </span>
+                        <h3 style="font-size: clamp(17px, 2.8vw, 28px); font-weight: 900; line-height: 1.25; margin-bottom: 6px;">
+                            {{ j.judul_prestasi }}
+                        </h3>
+                        {% if j.keterangan %}
+                            <p style="color: #E2E8F0; font-size: 14px; max-width: 640px;">{{ j.keterangan }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="juara-dots" id="juaraDots">
+            {% for j in juara_list %}
+                <button type="button" class="juara-dot" data-dot="{{ forloop.counter0 }}" aria-label="Slide {{ forloop.counter }}"></button>
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <div class="container">
+        <div class="bento-card" style="text-align: center; padding: 44px 20px;">
+            <div style="font-size: 38px; margin-bottom: 10px;">🏆</div>
+            <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">Belum Ada Foto Daftar Juara</h3>
+            <p style="color: var(--text-muted); font-size: 14px;">Admin dapat mengunggah foto kejuaraan dan daftar peraih medali melalui Panel Admin.</p>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- KATALOG JADWAL LATIHAN -->
+<section id="katalog" class="section reveal">
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 28px;">
+            <div>
+                <h2 class="section-title">Katalog <span class="gradient-text">Jadwal Latihan</span></h2>
+                <p style="color: var(--text-muted); font-size: 15px;">Filter kategori latihan untuk melihat materi dan tingkat intensitas sesi.</p>
+            </div>
+            <div id="filterBtns" class="filter-scroll" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn btn-primary filter-btn active" data-filter="all" style="padding: 8px 15px; font-size: 13px;">Semua Sesi</button>
+                <button class="btn btn-outline filter-btn" data-filter="kyorugi" style="padding: 8px 15px; font-size: 13px;">Kyorugi</button>
+                <button class="btn btn-outline filter-btn" data-filter="fisik" style="padding: 8px 15px; font-size: 13px;">Fisik & Speed</button>
+                <button class="btn btn-outline filter-btn" data-filter="recovery" style="padding: 8px 15px; font-size: 13px;">Recovery</button>
+            </div>
+        </div>
+
+        <div class="grid-3" id="katalogGrid">
+            {% for j in jadwal_list %}
+            <div class="bento-card jadwal-item" data-category="{{ j.kategori }}">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+                    <span class="{% if j.kategori == 'recovery' %}badge-recovery{% elif j.kategori == 'fisik' %}badge-fisik{% else %}badge-default{% endif %}"
+                          style="padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 800; text-transform: uppercase;">
+                        {{ j.get_kategori_display }}
+                    </span>
+                    <span style="font-size: 12px; font-weight: 600; color: var(--text-muted);">{{ j.jam }}</span>
+                </div>
+                <h3 style="font-size: 21px; font-weight: 800; margin-bottom: 8px;">{{ j.hari }}</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">{{ j.materi }}</p>
+
+                <div style="font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span>Intensitas Fisik</span>
+                    <span style="color: var(--primary);">{{ j.intensitas }}%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: #E2E8F0; border-radius: 99px; overflow: hidden;">
+                    <div class="intensitas-bar" data-width="{{ j.intensitas }}" style="width: 0%; height: 100%; background: linear-gradient(90deg, #2563EB, #0EA5E9); border-radius: 99px; transition: width 0.6s ease;"></div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="bento-card jadwal-item" data-category="kyorugi">
+                <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+                    <span class="badge-default" style="padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 800;">KYORUGI & TEKNIK</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">16.00 – 18.00 WIB</span>
+                </div>
+                <h3 style="font-size: 21px; font-weight: 800; margin-bottom: 8px;">Senin & Rabu</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Drill kecepatan tendangan, footwork agility, dan kombinasi serangan poin.</p>
+                <div style="font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span>Intensitas Fisik</span><span style="color: var(--primary);">90%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: #E2E8F0; border-radius: 99px;"><div style="width: 90%; height: 100%; background: linear-gradient(90deg, #2563EB, #0EA5E9); border-radius: 99px;"></div></div>
+            </div>
+
+            <div class="bento-card jadwal-item" data-category="recovery">
+                <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+                    <span class="badge-recovery" style="padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 800;">REST & RECOVERY</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">Full Day</span>
+                </div>
+                <h3 style="font-size: 21px; font-weight: 800; margin-bottom: 8px;">Selasa</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Pemulihan otot tungkai, stretching ringan, dan pengaturan nutrisi atlet.</p>
+                <div style="font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span>Intensitas Fisik</span><span style="color: #DC2626;">15%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: #E2E8F0; border-radius: 99px;"><div style="width: 15%; height: 100%; background: #EF4444; border-radius: 99px;"></div></div>
+            </div>
+
+            <div class="bento-card jadwal-item" data-category="fisik">
+                <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;">
+                    <span class="badge-fisik" style="padding: 5px 12px; border-radius: 99px; font-size: 11px; font-weight: 800;">FISIK & SPEED</span>
+                    <span style="font-size: 12px; color: var(--text-muted);">16.00 – 18.30 WIB</span>
+                </div>
+                <h3 style="font-size: 21px; font-weight: 800; margin-bottom: 8px;">Kamis – Sabtu</h3>
+                <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Jogging daya tahan kardio, penguatan otot kaki, dan sparring simulasi kejuaraan.</p>
+                <div style="font-size: 12px; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 6px;">
+                    <span>Intensitas Fisik</span><span style="color: #D97706;">95%</span>
+                </div>
+                <div style="width: 100%; height: 8px; background: #E2E8F0; border-radius: 99px;"><div style="width: 95%; height: 100%; background: #F59E0B; border-radius: 99px;"></div></div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- KALKULATOR TARGET KELAS BERAT TANDING -->
+<section id="kalkulator" class="section reveal">
+    <div class="container">
+        <div class="bento-card calc-box" style="background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%); color: #fff; border: none;">
+            <div class="grid-2" style="align-items: center; gap: 28px;">
+                <div>
+                    <span style="background: rgba(96, 165, 250, 0.2); color: #93C5FD; padding: 5px 14px; border-radius: 99px; font-size: 12px; font-weight: 700;">SMART ATHLETE TOOL</span>
+                    <h2 style="font-size: clamp(24px, 3.5vw, 32px); font-weight: 800; margin: 14px 0 12px;">Simulasi Target Kelas Tanding</h2>
+                    <p style="color: #CBD5E1; font-size: 14px; margin-bottom: 24px;">
+                        Geser berat badan saat ini dan target kelas kejuaraanmu untuk menghitung selisih berat badan dan rekomendasi program latihan.
+                    </p>
+
+                    <div style="margin-bottom: 18px;">
+                        <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 6px;">
+                            <span>Berat Badan Sekarang:</span>
+                            <span id="valSekarang" style="color: #60A5FA; font-size: 18px;">53 kg</span>
+                        </div>
+                        <input type="range" id="rangeSekarang" min="35" max="90" value="53" style="width: 100%; accent-color: #3B82F6; cursor: pointer;">
+                    </div>
+
+                    <div>
+                        <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; margin-bottom: 6px;">
+                            <span>Target Kelas Tanding:</span>
+                            <span id="valTarget" style="color: #34D399; font-size: 18px;">47 kg</span>
+                        </div>
+                        <input type="range" id="rangeTarget" min="35" max="87" value="47" style="width: 100%; accent-color: #10B981; cursor: pointer;">
+                    </div>
+                </div>
+
+                <div style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px; padding: 24px;">
+                    <span style="font-size: 12px; color: #93C5FD; font-weight: 700;">HASIL ANALISIS PROGRAM</span>
+                    <h3 id="hasilSelisih" style="font-size: clamp(26px, 4vw, 34px); font-weight: 900; margin: 8px 0;">Turun 6 kg</h3>
+                    <p id="hasilRekomendasi" style="color: #E2E8F0; font-size: 14px; line-height: 1.6; margin-bottom: 18px;">
+                        Target ideal tercapai dalam <strong>8–12 minggu</strong> dengan jadwal jogging rutin Kamis & Jumat serta latihan kecepatan Senin–Sabtu.
+                    </p>
+                    <div style="padding: 12px 16px; background: rgba(15, 23, 42, 0.65); border-radius: 12px; font-size: 13px; color: #93C5FD;">
+                        Divisi: <strong id="hasilDivisi">Under 47 kg Class</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SIMULATOR KURIKULUM SABUK INTERAKTIF -->
+<section class="section reveal" style="padding-top: 10px;">
+    <div class="container text-center">
+        <h2 class="section-title">Tingkatan <span class="gradient-text">Sabuk & Materi UKT</span></h2>
+        <p class="section-sub">Klik warna sabuk di bawah untuk melihat fokus teknik dan syarat ujian kenaikan tingkat.</p>
+
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px;" id="beltButtons">
+            <button class="btn belt-btn" data-belt="putih" style="background: #FFFFFF; border: 2px solid #2563EB; color: #0F172A; padding: 10px 16px; font-size: 13px;">Sabuk Putih</button>
+            <button class="btn belt-btn" data-belt="kuning" style="background: #FACC15; color: #0F172A; padding: 10px 16px; font-size: 13px;">Sabuk Kuning</button>
+            <button class="btn belt-btn" data-belt="hijau" style="background: #16A34A; color: #fff; padding: 10px 16px; font-size: 13px;">Sabuk Hijau</button>
+            <button class="btn belt-btn" data-belt="biru" style="background: #2563EB; color: #fff; padding: 10px 16px; font-size: 13px;">Sabuk Biru</button>
+            <button class="btn belt-btn" data-belt="merah" style="background: #DC2626; color: #fff; padding: 10px 16px; font-size: 13px;">Sabuk Merah</button>
+            <button class="btn belt-btn" data-belt="hitam" style="background: #0F172A; color: #fff; padding: 10px 16px; font-size: 13px;">Sabuk Hitam (Dan)</button>
+        </div>
+
+        <div class="bento-card" style="max-width: 760px; margin: 0 auto; text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+                <h3 id="beltTitle" style="font-size: 20px; font-weight: 800;">Sabuk Putih (Geup 10)</h3>
+                <span id="beltBadge" style="background: #EFF6FF; color: var(--primary); padding: 4px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;">Tingkat Dasar</span>
+            </div>
+            <p id="beltDesc" style="color: var(--text-muted); font-size: 15px;">
+                Fokus pada kuda-kuda dasar (Juchum Seogi, Ap Seogi), pukulan dasar (Momtong Jireugi), tangkisan bawah/atas, serta tendangan dasar Ap Chagi.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ SINGKAT -->
+<section class="section reveal">
+    <div class="container">
+        <div class="grid-2" style="align-items: start;">
+            <div>
+                <div class="badge-pill">PUSAT BANTUAN</div>
+                <h2 class="section-title">Pertanyaan yang<br>Sering Diajukan</h2>
+                <p style="color: var(--text-muted); margin-bottom: 24px;">Informasi cepat untuk calon atlet dan wali murid dojang.</p>
+                <a href="{% url 'faq' %}" class="btn btn-outline">Buka Semua FAQ →</a>
+            </div>
+            <div>
+                {% for item in faq_list %}
+                <div class="accordion-item">
+                    <button class="accordion-header">{{ item.pertanyaan }} <span class="arrow">▼</span></button>
+                    <div class="accordion-body">{{ item.jawaban }}</div>
+                </div>
+                {% empty %}
+                <div class="accordion-item">
+                    <button class="accordion-header">Bagaimana cara bergabung latihan di G-STARS? <span class="arrow">▼</span></button>
+                    <div class="accordion-body">Cukup datang langsung ke Dojang G-STARS di Balai Desa Trisobo (Kawasan BSB Semarang) saat jadwal latihan atau kirim pesan melalui form di bawah tanpa perlu membuat akun login.</div>
+                </div>
+                <div class="accordion-item">
+                    <button class="accordion-header">Kapan jadwal latihan rutin dilaksanakan? <span class="arrow">▼</span></button>
+                    <div class="accordion-body">Latihan rutin dilaksanakan setiap hari Senin hingga Sabtu, dengan hari Selasa sebagai hari istirahat (rest day) pemulihan otot.</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // 1. CENTER-FOCUS CAROUSEL AUTO-GESER INFINITE (SEAMLESS LOOP)
+    (function() {
+        const wrap = document.getElementById('juaraCarouselWrap');
+        const track = document.getElementById('juaraTrack');
+        const origSlides = Array.from(document.querySelectorAll('.juara-slide'));
+        const dots = Array.from(document.querySelectorAll('.juara-dot'));
+        const prevBtn = document.getElementById('juaraPrev');
+        const nextBtn = document.getElementById('juaraNext');
+
+        if (!track || origSlides.length === 0) return;
+
+        const totalReal = origSlides.length;
+
+        // Jika lebih dari 1 foto, kloning slide depan & belakang agar auto-geser mulus tak terputus
+        if (totalReal > 1) {
+            const firstClone = origSlides[0].cloneNode(true);
+            const lastClone = origSlides[totalReal - 1].cloneNode(true);
+            firstClone.classList.add('is-clone');
+            lastClone.classList.add('is-clone');
+            track.appendChild(firstClone);
+            track.insertBefore(lastClone, origSlides[0]);
+        }
+
+        const allSlides = Array.from(track.querySelectorAll('.juara-slide'));
+        let activeIdx = totalReal > 1 ? 1 : 0;
+        let autoTimer = null;
+        let isTransitioning = false;
+        let touchStartX = 0;
+
+        function setPosition(idx, animate = true) {
+            track.style.transition = animate ? 'transform 0.75s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+
+            const realIdx = totalReal > 1
+                ? (idx - 1 + totalReal) % totalReal
+                : 0;
+
+            allSlides.forEach((slide, i) => {
+                slide.classList.toggle('is-center', i === idx);
+            });
+
+            dots.forEach((dot, i) => {
+                dot.classList.remove('active');
+                void dot.offsetWidth;
+                if (i === realIdx) dot.classList.add('active');
+            });
+
+            const wrapWidth = wrap.offsetWidth;
+            const slideWidth = allSlides[idx].offsetWidth;
+            const slideLeft = allSlides[idx].offsetLeft;
+            const centerOffset = (wrapWidth / 2) - (slideWidth / 2) - slideLeft;
+
+            track.style.transform = `translateX(${centerOffset}px)`;
+        }
+
+        function goTo(idx) {
+            if (totalReal <= 1 || isTransitioning) return;
+            isTransitioning = true;
+            activeIdx = idx;
+            setPosition(activeIdx, true);
+        }
+
+        track.addEventListener('transitionend', (e) => {
+            if (e.propertyName !== 'transform') return;
+            isTransitioning = false;
+            if (totalReal > 1) {
+                if (activeIdx === allSlides.length - 1) {
+                    activeIdx = 1;
+                    setPosition(activeIdx, false);
+                } else if (activeIdx === 0) {
+                    activeIdx = totalReal;
+                    setPosition(activeIdx, false);
+                }
+            }
+        });
+
+        function startAuto() {
+            stopAuto();
+            if (totalReal > 1) {
+                autoTimer = setInterval(() => {
+                    isTransitioning = false;
+                    goTo(activeIdx + 1);
+                }, 3000);
+            }
+        }
+
+        function stopAuto() {
+            if (autoTimer) clearInterval(autoTimer);
+        }
+
+        prevBtn.addEventListener('click', () => {
+            isTransitioning = false;
+            goTo(activeIdx - 1);
+            startAuto();
+        });
+        nextBtn.addEventListener('click', () => {
+            isTransitioning = false;
+            goTo(activeIdx + 1);
+            startAuto();
+        });
+
+        allSlides.forEach((slide, i) => {
+            slide.addEventListener('click', () => {
+                if (i !== activeIdx) {
+                    isTransitioning = false;
+                    goTo(i);
+                    startAuto();
+                }
+            });
+        });
+
+        dots.forEach((dot, i) => {
+            dot.addEventListener('click', () => {
+                isTransitioning = false;
+                goTo(totalReal > 1 ? i + 1 : 0);
+                startAuto();
+            });
+        });
+
+        // Swipe jari di HP/Tablet
+        wrap.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            stopAuto();
+        }, { passive: true });
+
+        wrap.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 35) {
+                isTransitioning = false;
+                goTo(diff > 0 ? activeIdx + 1 : activeIdx - 1);
+            }
+            startAuto();
+        }, { passive: true });
+
+        wrap.addEventListener('mouseenter', stopAuto);
+        wrap.addEventListener('mouseleave', startAuto);
+        window.addEventListener('resize', () => setPosition(activeIdx, false));
+
+        // Pastikan langsung posisi tengah & mulai auto-geser setelah gambar/layout siap
+        setTimeout(() => {
+            setPosition(activeIdx, false);
+            startAuto();
+        }, 60);
+    })();
+
+    // 2. PROGRESS BAR INTENSITAS JADWAL
+    document.querySelectorAll('.intensitas-bar').forEach(bar => {
+        bar.style.width = bar.getAttribute('data-width') + '%';
+    });
+
+    // 3. LIVE FILTER KATALOG JADWAL
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                b.classList.remove('btn-primary');
+                b.classList.add('btn-outline');
+            });
+            btn.classList.remove('btn-outline');
+            btn.classList.add('btn-primary');
+
+            const filter = btn.getAttribute('data-filter');
+            document.querySelectorAll('.jadwal-item').forEach(card => {
+                if (filter === 'all' || card.getAttribute('data-category') === filter) {
+                    card.style.display = 'block';
+                    card.classList.add('visible');
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    });
+
+    // 4. KALKULATOR TARGET KELAS TANDING
+    const rSekarang = document.getElementById('rangeSekarang');
+    const rTarget = document.getElementById('rangeTarget');
+    function hitungBerat() {
+        const s = parseInt(rSekarang.value);
+        const t = parseInt(rTarget.value);
+        document.getElementById('valSekarang').innerText = s + ' kg';
+        document.getElementById('valTarget').innerText = t + ' kg';
+
+        const selisih = s - t;
+        const hSelisih = document.getElementById('hasilSelisih');
+        const hRekom = document.getElementById('hasilRekomendasi');
+        document.getElementById('hasilDivisi').innerText = `Under ${t} kg Class`;
+
+        if (selisih > 0) {
+            const mingguMin = Math.ceil(selisih * 1.3);
+            const mingguMax = Math.ceil(selisih * 2);
+            hSelisih.innerText = `Turun ${selisih} kg`;
+            hRekom.innerHTML = `Target tercapai sehat dalam <strong>${mingguMin}–${mingguMax} minggu</strong> dengan jogging rutin Kamis & Jumat serta latihan kecepatan Senin–Sabtu.`;
+        } else if (selisih < 0) {
+            hSelisih.innerText = `Naik ${Math.abs(selisih)} kg`;
+            hRekom.innerHTML = `Fokus pada penambahan massa otot tungkai dan asupan protein tinggi sebelum masuk kelas Under ${t} kg.`;
+        } else {
+            hSelisih.innerText = `Berat Badan Ideal!`;
+            hRekom.innerHTML = `Berat badan sudah sesuai kelas tanding Under ${t} kg. Fokus penuh pada kecepatan tendangan & taktik sparring.`;
+        }
+    }
+    rSekarang.addEventListener('input', hitungBerat);
+    rTarget.addEventListener('input', hitungBerat);
+
+    // 5. SIMULATOR KURIKULUM SABUK
+    const beltData = {
+        putih: { title: 'Sabuk Putih (Geup 10)', badge: 'Tingkat Dasar', desc: 'Fokus pada kuda-kuda dasar (Juchum Seogi, Ap Seogi), pukulan dasar (Momtong Jireugi), tangkisan bawah/atas, serta tendangan dasar Ap Chagi.' },
+        kuning: { title: 'Sabuk Kuning (Geup 9 - 8)', badge: 'Pemula Lanjut', desc: 'Menguasai jurus Taegeuk Il Jang (1) dan Yi Jang (2), tendangan Dollyo Chagi, serta koordinasi langkah dasar.' },
+        hijau: { title: 'Sabuk Hijau (Geup 7 - 6)', badge: 'Menengah', desc: 'Menguasai Taegeuk Sam Jang (3) & Sa Jang (4), kombinasi tendangan beruntun, serta pengenalan dasar sparring Kyorugi.' },
+        biru: { title: 'Sabuk Biru (Geup 5 - 4)', badge: 'Menengah Atas', desc: 'Menguasai Taegeuk O Jang (5) & Yuk Jang (6), tendangan melompat (Twio Chagi), dan kecepatan reaksi tanding.' },
+        merah: { title: 'Sabuk Merah (Geup 3 - 1)', badge: 'Pra-Sabuk Hitam', desc: 'Menguasai Taegeuk Chil Jang (7) & Pal Jang (8), teknik tendangan memutar (Dwi Hurigi), dan kesiapan mental kompetisi.' },
+        hitam: { title: 'Sabuk Hitam (Dan 1 ke Atas)', badge: 'Tingkat Mahir / Pelatih', desc: 'Menguasai Poomsae Koryo, Keumgang, teknik pemecahan papan (Kyokpa), serta standar kepelatihan dan wasit.' }
+    };
+    document.querySelectorAll('.belt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const d = beltData[btn.getAttribute('data-belt')];
+            document.getElementById('beltTitle').innerText = d.title;
+            document.getElementById('beltBadge').innerText = d.badge;
+            document.getElementById('beltDesc').innerText = d.desc;
+        });
+    });
+</script>
+{% endblock %}

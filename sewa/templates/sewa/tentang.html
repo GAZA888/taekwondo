@@ -1,0 +1,70 @@
+{% extends 'sewa/base.html' %}
+{% block title %}Program & Daftar Juara — G-STARS Taekwondo BSB Semarang{% endblock %}
+
+{% block content %}
+<section class="section text-center" style="padding-bottom: 24px;">
+    <div class="container">
+        <div class="badge-pill">🥋 PROFIL & PRESTASI DOJANG</div>
+        <h1 class="hero-title" style="font-size: 42px;">Pembinaan Atlet <span class="gradient-text">G-STARS BSB Semarang</span></h1>
+        <p class="hero-desc">
+            Menggabungkan kurikulum resmi PBTI, latihan fisik terukur, dan pembinaan mental juara sejak usia dini hingga kategori prestasi.
+        </p>
+    </div>
+</section>
+
+<section class="section reveal" style="padding-top: 20px;">
+    <div class="container">
+        <div class="grid-3">
+            <div class="bento-card">
+                <div style="width: 48px; height: 48px; border-radius: 14px; background: #EFF6FF; color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px;">⚡</div>
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Kelas Kyorugi Prestasi</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Fokus pada kecepatan reaksi, kombinasi tendangan poin PSS/KPNP, footwork agility, serta strategi sparring kompetisi.</p>
+            </div>
+            <div class="bento-card">
+                <div style="width: 48px; height: 48px; border-radius: 14px; background: #ECFDF5; color: #059669; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px;">🎯</div>
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Kelas Poomsae & Dasar</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Penguasaan jurus baku Taegeuk 1–8 hingga Poomsae tingkat Dan dengan ketepatan kuda-kuda, keseimbangan, dan power.</p>
+            </div>
+            <div class="bento-card">
+                <div style="width: 48px; height: 48px; border-radius: 14px; background: #FEF3C7; color: #D97706; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px;">🔥</div>
+                <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Physical Conditioning</h3>
+                <p style="color: var(--text-muted); font-size: 14px;">Program daya tahan kardio, kekuatan otot tungkai, kelenturan, dan manajemen berat badan ideal menjelang kejuaraan.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section reveal" style="padding-top: 10px;">
+    <div class="container">
+        <div style="margin-bottom: 32px;">
+            <h2 class="section-title">Galeri Lengkap <span class="gradient-text">Peraih Juara</span></h2>
+            <p style="color: var(--text-muted); font-size: 15px;">Seluruh catatan medali dan trofi kejuaraan yang diunggah Admin dojang.</p>
+        </div>
+
+        <div class="grid-3">
+            {% for j in juara_list %}
+            <div class="bento-card" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+                <div style="position: relative; height: 230px; width: 100%; background: #0F172A; overflow: hidden;">
+                    {% if j.foto %}
+                        <img src="{{ j.foto.url }}" alt="{{ j.judul_prestasi }}" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+                    {% endif %}
+                    <span class="{% if j.medali == 'Emas' or j.medali == 'Juara Umum' %}badge-fisik{% elif j.medali == 'Perak' %}badge-default{% else %}badge-recovery{% endif %}"
+                          style="position: absolute; top: 14px; left: 14px; padding: 6px 14px; border-radius: 99px; font-size: 11px; font-weight: 800; text-transform: uppercase;">
+                        🏆 {{ j.medali }}
+                    </span>
+                </div>
+                <div style="padding: 24px; flex: 1;">
+                    <span style="font-size: 12px; font-weight: 700; color: var(--primary); display: block; margin-bottom: 4px;">{{ j.nama_kejuaraan }}</span>
+                    <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">{{ j.judul_prestasi }}</h3>
+                    {% if j.keterangan %}<p style="color: var(--text-muted); font-size: 14px;">{{ j.keterangan }}</p>{% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="bento-card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                <p style="color: var(--text-muted);">Belum ada dokumentasi juara yang ditambahkan oleh Admin.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

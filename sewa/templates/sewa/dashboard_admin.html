@@ -1,0 +1,219 @@
+{% extends 'sewa/base.html' %}
+{% block title %}Dashboard Admin — G-STARS Taekwondo{% endblock %}
+
+{% block content %}
+<style>
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+        gap: 16px;
+    }
+    .admin-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+    .admin-stat-form {
+        display: grid;
+        grid-template-columns: 1fr 2fr auto;
+        gap: 12px;
+        align-items: center;
+    }
+    .admin-two-col {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+    .admin-input {
+        width: 100%;
+        padding: 11px 13px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        font-size: 14px;
+        outline: none;
+        background: #fff;
+    }
+    .admin-input:focus {
+        border-color: var(--primary);
+    }
+    .admin-list-row {
+        padding: 12px 0;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+    }
+    .admin-list-info {
+        min-width: 0;
+        flex: 1;
+        word-break: break-word;
+    }
+    .btn-hapus {
+        color: #DC2626;
+        font-weight: 700;
+        white-space: nowrap;
+        padding: 5px 10px;
+        border-radius: 8px;
+        background: #FEF2F2;
+        font-size: 12px;
+    }
+
+    @media (max-width: 768px) {
+        .admin-actions {
+            width: 100%;
+        }
+        .admin-actions .btn {
+            flex: 1;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+        .admin-stat-form {
+            grid-template-columns: 1fr;
+        }
+        .admin-stat-form .btn {
+            width: 100%;
+        }
+        .admin-two-col {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<section class="section">
+    <div class="container">
+        <div class="admin-header">
+            <div>
+                <div class="badge-pill" style="margin-bottom: 8px;">🛡️ CONTROL CENTER</div>
+                <h1 style="font-size: clamp(24px, 4vw, 30px); font-weight: 900;">Dashboard <span class="gradient-text">Admin {{ request.user.username|title }}</span></h1>
+                <p style="color: var(--text-muted); font-size: 14px;">Kelola foto Daftar Juara (Pillow), angka statistik atlet, jadwal latihan, FAQ, & pesan masuk.</p>
+            </div>
+            <div class="admin-actions">
+                <a href="{% url 'beranda' %}" class="btn btn-outline">Lihat Web Publik</a>
+                <a href="/admin/" class="btn btn-outline">Django Admin</a>
+                <a href="{% url 'logout_admin' %}" class="btn btn-primary" style="background: #DC2626;">Keluar</a>
+            </div>
+        </div>
+
+        <div class="bento-card" style="margin-bottom: 24px; background: linear-gradient(135deg, #EFF6FF, #F8FAFC); border-color: #BFDBFE;">
+            <h3 style="margin-bottom: 12px; font-size: 17px;">📊 Atur Angka Kartu Jumlah Atlet (Halaman Utama)</h3>
+            <form method="POST" class="admin-stat-form">
+                {% csrf_token %}
+                <input type="hidden" name="aksi" value="update_statistik">
+                <input type="text" name="jumlah_atlet" value="{{ statistik.jumlah_atlet }}" placeholder="Contoh: 150+" required class="admin-input" style="border-color: #93C5FD;">
+                <input type="text" name="keterangan_atlet" value="{{ statistik.keterangan_atlet }}" placeholder="Keterangan singkat di kartu..." required class="admin-input" style="border-color: #93C5FD;">
+                <button type="submit" class="btn btn-primary">Simpan Angka</button>
+            </form>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 24px;">
+            <div class="bento-card">
+                <h3 style="margin-bottom: 14px; font-size: 18px;">🏆 Upload Foto & Daftar Juara</h3>
+                <form method="POST" enctype="multipart/form-data" style="margin-bottom: 20px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="aksi" value="tambah_juara">
+                    <input type="text" name="judul_prestasi" placeholder="Judul Prestasi (contoh: Juara 1 Kyorugi U-47kg)" required class="admin-input" style="margin-bottom: 8px;">
+                    <input type="text" name="nama_kejuaraan" placeholder="Nama Kejuaraan (contoh: Kejurprov Jateng 2026)" required class="admin-input" style="margin-bottom: 8px;">
+                    <select name="medali" class="admin-input" style="margin-bottom: 8px;">
+                        <option value="Emas">Medali Emas (Juara 1)</option>
+                        <option value="Perak">Medali Perak (Juara 2)</option>
+                        <option value="Perunggu">Medali Perunggu (Juara 3)</option>
+                        <option value="Juara Umum">Piala Juara Umum</option>
+                    </select>
+                    <input type="text" name="keterangan" placeholder="Keterangan singkat (opsional)..." class="admin-input" style="margin-bottom: 8px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: var(--primary);">Pilih Foto Juara (JPG/PNG via Pillow):</label>
+                    <input type="file" name="foto" accept="image/*" required class="admin-input" style="padding: 9px; border: 1px dashed var(--primary); margin-bottom: 12px; background: #F8FAFC;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">+ Upload & Terbitkan Juara</button>
+                </form>
+
+                {% for j in juara_list %}
+                <div class="admin-list-row">
+                    <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                        {% if j.foto %}
+                            <img src="{{ j.foto.url }}" alt="{{ j.judul_prestasi }}" style="width: 46px; height: 46px; min-width: 46px; object-fit: cover; border-radius: 10px;">
+                        {% endif %}
+                        <div class="admin-list-info">
+                            <strong>{{ j.judul_prestasi }}</strong><br>
+                            <span style="color: var(--text-muted); font-size: 12px;">{{ j.nama_kejuaraan }} • {{ j.medali }}</span>
+                        </div>
+                    </div>
+                    <a href="{% url 'hapus_data' 'juara' j.id %}" class="btn-hapus">Hapus</a>
+                </div>
+                {% empty %}
+                <p style="font-size: 13px; color: var(--text-muted);">Belum ada daftar juara yang diunggah.</p>
+                {% endfor %}
+            </div>
+
+            <div class="bento-card">
+                <h3 style="margin-bottom: 14px; font-size: 18px;">📅 Kelola Katalog Jadwal</h3>
+                <form method="POST" style="margin-bottom: 20px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="aksi" value="tambah_jadwal">
+                    <input type="text" name="hari" placeholder="Hari (contoh: Senin & Rabu)" required class="admin-input" style="margin-bottom: 8px;">
+                    <input type="text" name="materi" placeholder="Materi Latihan..." required class="admin-input" style="margin-bottom: 8px;">
+                    <div class="admin-two-col">
+                        <input type="text" name="jam" value="16.00 - 18.00 WIB" required class="admin-input">
+                        <select name="kategori" class="admin-input">
+                            <option value="kyorugi">Kyorugi & Teknik</option>
+                            <option value="fisik">Fisik & Speed</option>
+                            <option value="poomsae">Poomsae & Dasar</option>
+                            <option value="recovery">Rest & Recovery</option>
+                        </select>
+                    </div>
+                    <input type="number" name="intensitas" value="90" min="10" max="100" placeholder="Intensitas (1-100%)" class="admin-input" style="margin-bottom: 12px;">
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">+ Simpan Jadwal</button>
+                </form>
+
+                {% for j in jadwal_list %}
+                <div class="admin-list-row">
+                    <div class="admin-list-info"><strong>{{ j.hari }}</strong> — {{ j.materi }}</div>
+                    <a href="{% url 'hapus_data' 'jadwal' j.id %}" class="btn-hapus">Hapus</a>
+                </div>
+                {% empty %}
+                <p style="font-size: 13px; color: var(--text-muted);">Belum ada jadwal di database.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="bento-card">
+                <h3 style="margin-bottom: 14px; font-size: 18px;">❓ Kelola FAQ</h3>
+                <form method="POST" style="margin-bottom: 20px;">
+                    {% csrf_token %}
+                    <input type="hidden" name="aksi" value="tambah_faq">
+                    <input type="text" name="pertanyaan" placeholder="Pertanyaan..." required class="admin-input" style="margin-bottom: 8px;">
+                    <textarea name="jawaban" rows="2" placeholder="Jawaban..." required class="admin-input" style="margin-bottom: 12px;"></textarea>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px;">+ Tambah FAQ</button>
+                </form>
+
+                {% for f in faq_list %}
+                <div class="admin-list-row">
+                    <strong class="admin-list-info">{{ f.pertanyaan }}</strong>
+                    <a href="{% url 'hapus_data' 'faq' f.id %}" class="btn-hapus">Hapus</a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="bento-card">
+                <h3 style="margin-bottom: 14px; font-size: 18px;">📩 Pesan Masuk Pengunjung ({{ pesan_list.count }})</h3>
+                {% for p in pesan_list %}
+                <div class="admin-list-row" style="align-items: flex-start;">
+                    <div class="admin-list-info">
+                        <strong>{{ p.nama }}</strong>
+                        <p style="color: var(--text-muted); margin-top: 2px;">{{ p.pesan }}</p>
+                    </div>
+                    <a href="{% url 'hapus_data' 'pesan' p.id %}" class="btn-hapus">Hapus</a>
+                </div>
+                {% empty %}
+                <p style="font-size: 13px; color: var(--text-muted);">Belum ada pesan masuk dari pengunjung.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
